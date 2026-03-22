@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>神明印记 - 你的神话原型</title>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;500&family=EB+Garamond:ital,wght@0,400;1,400&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--void:#060509;--panel:#14111f;--gold:#c8962e;--gold-b:#e8b84a;--gold-d:#7a5c1e;--gold-t:rgba(200,150,46,0.1);--jade:#4a8a6a;--crimson:#8a2020;--ivory:#ede4cc;--ivory-d:#b8a888;}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--void);color:var(--ivory);font-family:"Noto Serif SC",serif;min-height:100vh;overflow-x:hidden;}
+#bg{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0.45;}
+.wrap{position:relative;z-index:1;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:32px 16px 60px;}
+.stage{width:100%;max-width:720px;}
+.screen{display:none;}
+.screen.active{display:block;animation:rise 0.7s ease;}
+@keyframes rise{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.panel{background:linear-gradient(150deg,rgba(26,23,40,0.97) 0%,rgba(13,11,20,0.99) 100%);border:1px solid rgba(200,150,46,0.2);padding:48px 44px;position:relative;box-shadow:0 40px 80px rgba(0,0,0,0.8),inset 0 1px 0 rgba(200,150,46,0.1);}
+.panel::before,.panel::after,.c-bl,.c-tr{content:"";position:absolute;width:32px;height:32px;border-color:rgba(200,150,46,0.3);border-style:solid;}
+.panel::before{top:10px;left:10px;border-width:1px 0 0 1px;}
+.panel::after{bottom:10px;right:10px;border-width:0 1px 1px 0;}
+.c-bl{bottom:10px;left:10px;border-width:0 0 1px 1px;}
+.c-tr{top:10px;right:10px;border-width:1px 1px 0 0;}
+.eyebrow{font-family:"Cinzel",serif;font-size:10px;letter-spacing:0.45em;color:var(--gold-d);text-align:center;text-transform:uppercase;margin-bottom:18px;}
+.title{font-family:"Ma Shan Zheng",serif;font-size:clamp(26px,6vw,46px);color:var(--gold-b);text-align:center;text-shadow:0 0 40px rgba(200,150,46,0.4);margin-bottom:6px;letter-spacing:0.05em;}
+.subtitle{font-family:"Cinzel",serif;font-size:10px;letter-spacing:0.35em;color:var(--ivory-d);text-align:center;margin-bottom:36px;}
+.divider{display:flex;align-items:center;gap:14px;margin:28px 0;}
+.dl{flex:1;height:1px;background:linear-gradient(to right,transparent,rgba(200,150,46,0.3),transparent);}
+.ds{font-size:14px;color:var(--gold-d);flex-shrink:0;}
+.intro-p{font-family:"EB Garamond",serif;font-size:17px;line-height:2;color:var(--ivory-d);text-align:center;font-style:italic;}
+.btn-gold{display:block;width:fit-content;margin:36px auto 0;padding:16px 52px;font-family:"Ma Shan Zheng",serif;font-size:18px;letter-spacing:0.2em;color:var(--void);background:linear-gradient(135deg,var(--gold) 0%,var(--gold-b) 50%,var(--gold) 100%);border:none;cursor:pointer;clip-path:polygon(14px 0%,100% 0%,calc(100% - 14px) 100%,0% 100%);transition:all 0.3s ease;}
+.btn-gold:hover{box-shadow:0 6px 28px rgba(200,150,46,0.4);transform:translateY(-2px);}
+.prog-wrap{margin-bottom:32px;}
+.prog-track{height:2px;background:rgba(200,150,46,0.1);border-radius:1px;margin-bottom:10px;position:relative;}
+.prog-fill{height:100%;background:linear-gradient(to right,var(--gold-d),var(--gold-b));border-radius:1px;transition:width 0.5s ease;position:relative;}
+.prog-fill::after{content:"";position:absolute;right:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--gold-b);box-shadow:0 0 8px var(--gold);}
+.prog-meta{display:flex;justify-content:space-between;font-family:"Cinzel",serif;font-size:9px;letter-spacing:0.25em;color:var(--gold-d);}
+.q-phase{font-family:"Ma Shan Zheng",serif;font-size:13px;letter-spacing:0.3em;color:var(--gold-d);text-align:center;margin-bottom:18px;}
+.q-text{font-family:"Noto Serif SC",serif;font-size:clamp(15px,3vw,20px);line-height:1.85;color:var(--ivory);margin-bottom:28px;padding:18px 22px;border-left:2px solid rgba(200,150,46,0.4);background:rgba(200,150,46,0.03);}
+.opts-label{font-family:"Cinzel",serif;font-size:9px;letter-spacing:0.4em;color:var(--gold-d);margin-bottom:12px;}
+.opts{display:flex;flex-direction:column;gap:9px;}
+.opt{display:flex;gap:14px;align-items:flex-start;padding:14px 18px;border:1px solid rgba(200,150,46,0.1);background:rgba(200,150,46,0.02);cursor:pointer;text-align:left;color:var(--ivory-d);font-family:"Noto Serif SC",serif;font-size:14px;line-height:1.75;transition:all 0.2s ease;width:100%;}
+.opt:hover{border-color:rgba(200,150,46,0.35);color:var(--ivory);background:rgba(200,150,46,0.05);}
+.opt.sel{border-color:var(--gold);color:var(--ivory);background:rgba(200,150,46,0.07);box-shadow:inset 3px 0 0 var(--gold);}
+.opt-lbl{font-family:"Ma Shan Zheng",serif;font-size:14px;color:var(--gold);opacity:0.6;flex-shrink:0;margin-top:1px;}
+.opt.sel .opt-lbl{opacity:1;}
+.next-row{display:flex;justify-content:flex-end;margin-top:24px;}
+.btn-next{display:none;padding:11px 34px;font-family:"Ma Shan Zheng",serif;font-size:16px;letter-spacing:0.15em;color:var(--gold);background:transparent;border:1px solid var(--gold-d);cursor:pointer;transition:all 0.25s ease;}
+.btn-next:hover{background:var(--gold-t);border-color:var(--gold);}
+.btn-next.show{display:block;animation:fu 0.3s ease;}
+@keyframes fu{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+.r-header{text-align:center;margin-bottom:32px;}
+.r-icon{font-size:58px;display:block;margin-bottom:14px;animation:rf 5s ease-in-out infinite;}
+@keyframes rf{0%,100%{transform:scale(1);filter:drop-shadow(0 0 14px rgba(200,150,46,0.4));}50%{transform:scale(1.05);filter:drop-shadow(0 0 28px rgba(200,150,46,0.7));}}
+.r-revealed{font-family:"Cinzel",serif;font-size:10px;letter-spacing:0.5em;color:var(--gold-d);margin-bottom:10px;}
+.r-name{font-family:"Ma Shan Zheng",serif;font-size:clamp(34px,8vw,56px);color:var(--gold-b);text-shadow:0 0 36px rgba(200,150,46,0.5);line-height:1;margin-bottom:5px;letter-spacing:0.1em;}
+.r-en{font-family:"Cinzel",serif;font-size:12px;letter-spacing:0.3em;color:var(--ivory-d);margin-bottom:8px;}
+.r-dtitle{font-family:"Noto Serif SC",serif;font-size:13px;color:var(--gold-d);font-style:italic;letter-spacing:0.08em;}
+.badge{display:inline-flex;align-items:center;gap:9px;margin:16px auto;padding:7px 22px;border:1px solid rgba(200,150,46,0.22);background:rgba(200,150,46,0.05);font-family:"Cinzel",serif;font-size:9px;letter-spacing:0.2em;color:var(--gold-d);}
+.bdot{width:5px;height:5px;background:var(--gold);transform:rotate(45deg);flex-shrink:0;}
+.pillars{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px;}
+.pillar{border:1px solid rgba(200,150,46,0.14);background:rgba(200,150,46,0.03);padding:16px 18px;transition:border-color 0.2s;}
+.pillar:hover{border-color:rgba(200,150,46,0.3);}
+.pillar-ico{font-size:22px;margin-bottom:7px;}
+.pillar-type{font-family:"Cinzel",serif;font-size:8px;letter-spacing:0.3em;color:var(--gold-d);text-transform:uppercase;margin-bottom:3px;}
+.pillar-name{font-family:"Ma Shan Zheng",serif;font-size:19px;color:var(--gold);letter-spacing:0.05em;margin-bottom:5px;}
+.pillar-desc{font-family:"EB Garamond",serif;font-size:13px;line-height:1.65;color:var(--ivory-d);}
+.rs{margin-bottom:26px;}
+.rs-head{display:flex;align-items:center;gap:11px;margin-bottom:13px;}
+.rs-ico{font-size:14px;flex-shrink:0;}
+.rs-lbl{font-family:"Cinzel",serif;font-size:9px;letter-spacing:0.4em;color:var(--gold-d);text-transform:uppercase;}
+.rs-line{flex:1;height:1px;background:rgba(200,150,46,0.12);}
+.rb{font-family:"EB Garamond",serif;font-size:16px;line-height:2;color:var(--ivory-d);}
+.shadow-blk{border-left:2px solid var(--crimson);background:rgba(138,32,32,0.06);padding:16px 20px;}
+.growth-blk{border-left:2px solid var(--jade);background:rgba(74,138,106,0.06);padding:16px 20px;}
+.spec-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.spec-lbl{font-family:"Ma Shan Zheng",serif;font-size:14px;color:var(--ivory-d);width:60px;flex-shrink:0;text-align:right;}
+.spec-track{flex:1;height:3px;background:rgba(200,150,46,0.08);border-radius:2px;overflow:hidden;}
+.spec-fill{height:100%;background:linear-gradient(to right,var(--gold-d),var(--gold-b));border-radius:2px;width:0%;transition:width 1.2s ease;}
+.spec-num{font-family:"Cinzel",serif;font-size:9px;color:var(--gold-d);width:28px;text-align:right;}
+.comp-scroll{display:flex;gap:12px;overflow-x:auto;padding-bottom:12px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.comp-scroll::-webkit-scrollbar{display:none;}
+.comp-card{flex-shrink:0;width:130px;border:1px solid rgba(200,150,46,0.14);background:rgba(200,150,46,0.03);padding:14px 12px;text-align:center;cursor:pointer;transition:all 0.2s ease;}
+.comp-card:hover,.comp-card.act{border-color:rgba(200,150,46,0.4);background:rgba(200,150,46,0.08);}
+.comp-ico{font-size:24px;margin-bottom:6px;}
+.comp-name{font-family:"Ma Shan Zheng",serif;font-size:15px;color:var(--gold);letter-spacing:0.05em;margin-bottom:2px;}
+.comp-arch{font-family:"Cinzel",serif;font-size:8px;letter-spacing:0.12em;color:var(--gold-d);text-transform:uppercase;}
+.deity-detail{display:none;border:1px solid rgba(200,150,46,0.2);background:rgba(200,150,46,0.04);padding:20px 22px;margin-top:12px;animation:rise 0.35s ease;}
+.deity-detail.show{display:block;}
+.dd-hd{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px;}
+.dd-ico{font-size:30px;flex-shrink:0;}
+.dd-name{font-family:"Ma Shan Zheng",serif;font-size:21px;color:var(--gold);letter-spacing:0.08em;}
+.dd-en{font-family:"Cinzel",serif;font-size:9px;letter-spacing:0.25em;color:var(--gold-d);margin-bottom:3px;}
+.dd-title{font-family:"Noto Serif SC",serif;font-size:12px;color:var(--ivory-d);font-style:italic;}
+.dd-body{font-family:"EB Garamond",serif;font-size:15px;line-height:1.9;color:var(--ivory-d);margin-bottom:10px;}
+.dd-legend{font-family:"EB Garamond",serif;font-size:13px;line-height:1.8;color:var(--ivory-d);font-style:italic;border-left:2px solid rgba(200,150,46,0.25);padding:10px 14px;}
+.share-box{text-align:center;margin-top:28px;border:1px solid rgba(200,150,46,0.18);background:rgba(200,150,46,0.03);padding:26px 20px;}
+.share-title{font-family:"Ma Shan Zheng",serif;font-size:18px;letter-spacing:0.15em;color:var(--gold);margin-bottom:6px;}
+.share-hint{font-family:"Noto Serif SC",serif;font-size:12px;color:var(--ivory-d);letter-spacing:0.08em;margin-bottom:18px;font-weight:300;}
+.share-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.sbtn{padding:10px 26px;font-family:"Ma Shan Zheng",serif;font-size:15px;letter-spacing:0.1em;cursor:pointer;transition:all 0.25s ease;}
+.sbtn-g{background:linear-gradient(135deg,var(--gold-d),var(--gold));color:var(--void);border:none;}
+.sbtn-g:hover{box-shadow:0 4px 18px rgba(200,150,46,0.4);transform:translateY(-2px);}
+.sbtn-o{background:transparent;color:var(--gold);border:1px solid var(--gold-d);}
+.sbtn-o:hover{background:var(--gold-t);border-color:var(--gold);}
+.url-box{display:none;margin-top:14px;padding:10px 14px;background:rgba(200,150,46,0.05);border:1px solid rgba(200,150,46,0.18);font-family:"Cinzel",serif;font-size:9px;letter-spacing:0.08em;color:var(--ivory-d);word-break:break-all;text-align:left;cursor:pointer;}
+.url-box.show{display:block;}
+.copied-msg{display:none;margin-top:6px;font-family:"Cinzel",serif;font-size:9px;letter-spacing:0.2em;color:var(--jade);}
+.copied-msg.show{display:block;}
+.retry-row{text-align:center;margin-top:28px;}
+.btn-retry{background:none;border:none;font-family:"Ma Shan Zheng",serif;font-size:16px;letter-spacing:0.2em;color:var(--gold-d);cursor:pointer;opacity:0.5;transition:opacity 0.2s;text-decoration:underline;text-underline-offset:5px;}
+.btn-retry:hover{opacity:1;}
+@media (max-width:560px){.panel{padding:28px 16px;}.pillars{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="wrap"><div class="stage">
+
+<div id="s-intro" class="screen active">
+<div class="panel"><div class="c-bl"></div><div class="c-tr"></div>
+  <div class="eyebrow">Mythic Archetype - 神明印记</div>
+  <div class="title">你是哪位神的血脉</div>
+  <div class="subtitle">Chinese Deity Oracle</div>
+  <div class="divider"><div class="dl"></div><div class="ds">龙 凤 麟</div><div class="dl"></div></div>
+  <p class="intro-p">天地初开，诸神各司其职——<br>创世者、智者、反叛者、守护者……<br>每个人降生时，天道已为其刻下神明印记。<br><br>主神决定你的道，阴影决定你的劫，<br>神兽是你的灵根，异兽是你未渡的业。<br><br>十二问，无对错，只有真实。<br>跟着本能走——神祇早已在等待。</p>
+  <div class="divider"><div class="dl"></div><div class="ds">☯</div><div class="dl"></div></div>
+  <button class="btn-gold" onclick="startQuiz()">叩响命运之门</button>
+</div>
+</div>
+
+<div id="s-quiz" class="screen">
+<div class="panel"><div class="c-bl"></div><div class="c-tr"></div>
+  <div class="prog-wrap">
+    <div class="prog-track"><div class="prog-fill" id="pf"></div></div>
+    <div class="prog-meta"><span id="pl"></span><span id="pp"></span></div>
+  </div>
+  <div class="q-phase" id="qph"></div>
+  <div class="q-text" id="qt"></div>
+  <div class="opts-label">你会——</div>
+  <div class="opts" id="qo"></div>
+  <div class="next-row"><button class="btn-next" id="bn" onclick="nextQ()">继续 ›</button></div>
+</div>
+</div>
+
+<div id="s-result" class="screen">
+<div class="panel"><div class="c-bl"></div><div class="c-tr"></div>
+  <div class="r-header">
+    <div class="r-revealed">你的神明印记已被天道揭示</div>
+    <span class="r-icon" id="ri"></span>
+    <div class="r-name" id="rn"></div>
+    <div class="r-en" id="re"></div>
+    <div class="r-dtitle" id="rt"></div>
+  </div>
+  <div style="text-align:center"><div class="badge"><div class="bdot"></div><span id="ra"></span><div class="bdot"></div></div></div>
+  <div class="divider"><div class="dl"></div><div class="ds">☯</div><div class="dl"></div></div>
+  <div class="rs"><div class="rs-head"><div class="rs-ico">🏛</div><div class="rs-lbl">神明印记 四柱</div><div class="rs-line"></div></div><div class="pillars" id="rp"></div></div>
+  <div class="rs"><div class="rs-head"><div class="rs-ico">✦</div><div class="rs-lbl">神明映照</div><div class="rs-line"></div></div><div class="rb" id="rdesc"></div></div>
+  <div class="rs"><div class="rs-head"><div class="rs-ico">🔥</div><div class="rs-lbl">核心驱动</div><div class="rs-line"></div></div><div class="rb" id="rdrive"></div></div>
+  <div class="rs"><div class="rs-head"><div class="rs-ico">✨</div><div class="rs-lbl">你的天赋</div><div class="rs-line"></div></div><div class="rb" id="rgift"></div></div>
+  <div class="rs"><div class="rs-head"><div class="rs-ico">📜</div><div class="rs-lbl">你的神话</div><div class="rs-line"></div></div><div class="rb" id="rleg"></div></div>
+  <div class="divider"><div class="dl"></div><div class="ds">阴 阳</div><div class="dl"></div></div>
+  <div class="rs"><div class="rs-head"><div class="rs-ico">🌑</div><div class="rs-lbl">你的阴影神明</div><div class="rs-line"></div></div><div class="shadow-blk rb" id="rsh"></div></div>
+  <div class="rs"><div class="rs-head"><div class="rs-ico">🌀</div><div class="rs-lbl">你未渡的业</div><div class="rs-line"></div></div><div class="shadow-blk rb" id="rdk"></div></div>
+  <div class="rs"><div class="rs-head"><div class="rs-ico">🌿</div><div class="rs-lbl">整合之道</div><div class="rs-line"></div></div><div class="growth-blk rb" id="rgr"></div></div>
+  <div class="divider"><div class="dl"></div><div class="ds">龙 凤</div><div class="dl"></div></div>
+  <div class="rs"><div class="rs-head"><div class="rs-ico">🌌</div><div class="rs-lbl">神系分布</div><div class="rs-line"></div></div><div id="rsp"></div></div>
+  <div class="share-box">
+    <div class="share-title">分享你的神明印记</div>
+    <div class="share-hint">长按截图 或复制链接让朋友测测他们的血脉</div>
+    <div class="share-btns">
+      <button class="sbtn sbtn-g" onclick="doShot()">📸 截图保存</button>
+      <button class="sbtn sbtn-o" onclick="doLink()">🔗 复制分享链接</button>
+    </div>
+    <div class="url-box" id="ub"></div>
+    <div class="copied-msg" id="cm">链接已复制</div>
+  </div>
+  <div class="divider"><div class="dl"></div><div class="ds">神明图鉴</div><div class="dl"></div></div>
+  <div class="rs"><div class="rs-head"><div class="rs-ico">🏛</div><div class="rs-lbl">十二主神 点击查看简介</div><div class="rs-line"></div></div><div class="comp-scroll" id="dscr"></div><div class="deity-detail" id="ddet"></div></div>
+  <div class="rs"><div class="rs-head"><div class="rs-ico">🌑</div><div class="rs-lbl">八位阴影神明</div><div class="rs-line"></div></div><div class="comp-scroll" id="sscr"></div><div class="deity-detail" id="sdet"></div></div>
+  <div class="retry-row"><button class="btn-retry" onclick="resetQuiz()">↺ 重新测试</button></div>
+</div>
+</div>
+
+</div></div>
+<script>
+var DEITIES = {
+nuwa:{id:"nuwa",name:"女娲",en:"Nuwa",icon:"🏺",color:"#c8602a",title:"创世之母，天地修补者",archetype:"创造者",desc:"你的存在本质是创造——不是为了被看见，而是因为不创造你会窒息。你看见裂缝就想修补，看见空白就想填满。你的力量来自一种深层的、近乎本能的「世界可以更好」的信念，而你恰好有能力让它更好。",drive:"你最活着的时刻，是当某个原本不存在的东西通过你的手变成了真实。不是完成任务，是创造存在。",gift:"你能赋予无形以形状，把内心的混沌变成别人也能触摸到的东西。你的存在本身扩展了「可能」的边界。",shadow:"你的阴影是创造成为一种强迫——当停下来比继续更难，当不表达就感到窒息，创造力开始吞噬创造者本身。",legend:"天塌地裂之时，是女娲用五色石补天，用芦苇灰止洪水。她不等待救援，她就是救援本身。"},
+fuxi:{id:"fuxi",name:"伏羲",en:"Fuxi",icon:"☯",color:"#2a6b8a",title:"八卦之祖，天地规律的洞察者",archetype:"智者",desc:"你天生能看见别人看不见的模式。不是积累知识，而是真正理解——事物之间的关系，系统的底层逻辑，表面之下的结构。你对世界有一种近乎贪婪的好奇，但你的好奇是为了理解，不是为了控制。",drive:"你最活着的时刻，是当混沌的现象突然呈现出清晰的规律，当你看见了别人还没看见的那条线。",gift:"你是人群里的灯。你能把复杂变成清晰的图景，能在混乱中保持那种令人安心的「我知道这是怎么回事」。",shadow:"你的阴影是分析的瘫痪——当观察太久而忘记参与，当理解变成了逃避行动的理由。",legend:"伏羲仰观天文，俯察地理，观鸟兽之文，画出八卦，以通神明之德，以类万物之情。"},
+sunwukong:{id:"sunwukong",name:"孙悟空",en:"Sun Wukong",icon:"🌪",color:"#d4782a",title:"齐天大圣，反叛者与自由意志的化身",archetype:"反叛者",desc:"你生来就对框架过敏。不是因为你懒于遵守，而是因为你能清晰地看见框架背后的谎言——那些以「规则」为名维持的不合理权力结构。你的愤怒不是任性，是诊断。你无法假装没看见。",drive:"你最活着的时刻，是当你打破了一个本不该存在的限制，证明「不可能」只是权威的谎言。",gift:"你是催化剂。旧的不破，新的没有空间。你做那个说出「皇帝没穿衣服」的人，用你的存在证明边界是可以被重新定义的。",shadow:"你的阴影是破坏本身成为目的——当反叛变成身份，你开始为打碎而打碎，失去辨别哪些值得留下。",legend:"大闹天宫，自封齐天大圣，让十万天兵束手无策。他的故事是：真正的自由不是无法无天，而是不被任何外在权威定义自己的价值。"},
+nezha:{id:"nezha",name:"哪吒",en:"Nezha",icon:"🔥",color:"#c4312a",title:"莲花化身，燃烧式存在的英雄",archetype:"英雄",desc:"你内心有一个不可妥协的标准，你必须活到它，否则无法对自己交代。不是为了荣耀，不是为了被看见，而是一种对内在一致性的近乎固执的坚持。你宁愿短暂而真实，也不愿漫长而将就。",drive:"你最活着的时刻，是当你在明知代价的情况下，仍然选择了你认为对的那件事。",gift:"你在危机里最清醒。当所有人慌乱，你进入冷静的战斗状态。你会保护，会冲锋，会在别人放弃的时候再撑最后一步。",shadow:"你的阴影是无休止的战斗——很难「降落」，停下来意味着可能被追上。同时，太多胜利之后，傲慢会悄悄滋生。",legend:"哪吒削骨还父，割肉还母，以莲花重塑肉身。他的故事不是弑父，而是：我的存在不欠任何人，我只对自己的灵魂负责。"},
+guanyin:{id:"guanyin",name:"观音",en:"Guanyin",icon:"🪷",color:"#7a9e8a",title:"慈悲之神，苦难的聆听者",archetype:"照顾者",desc:"你感到最活着的时刻，是当别人因为你而过得更好。这不是表演，是真实的、甚至有点沉重的爱——你天生把别人的痛苦感受成自己的。你建造容器，让人可以在你身边软下来，可以脆弱，可以被接住。",drive:"你最活着的时刻，是当某个人在你面前真正放松了戒备，允许自己被看见。",gift:"你能让人感到安全。在你身边，人们会不自觉地真实起来，因为你不审判，你接纳。",shadow:"你的阴影是自我消耗——当你习惯把自己排在最后，有一天水缸空了，你还在给别人倒水。",legend:"千处祈求千处应，苦海常作渡人舟。观音的修行不是离开世界，而是永远在世界里，永远在倾听。"},
+xiwangmu:{id:"xiwangmu",name:"西王母",en:"Xi Wangmu",icon:"👑",color:"#8a6b2a",title:"昆仑之主，秩序与掌控的守护者",archetype:"统治者",desc:"你天生对混乱感到不适，对结构有渴望。不是为了权力本身，而是你能看见如果没有人站出来负责，会发生什么——于是你站出来。你建造体系，给别人稳定的地面，让他们可以在上面建造自己的东西。",drive:"你最活着的时刻，是当一个散乱的局面因为你的介入开始运转，当混乱变成可以依赖的秩序。",gift:"你能把暂时的变成持久的，把个人的变成系统的。你建造的东西在你不在的时候仍然运转。",shadow:"你的阴影是控制欲与对失去掌控的恐惧——当不确定性来临，你可能变得僵硬，把「维持秩序」变成「维持现状」。",legend:"西王母居昆仑之巅，掌不死之药，主生死之权。她的力量不在于征服，而在于她守护着某种比个人更大的东西。"},
+change:{id:"change",name:"嫦娥",en:"Chang'e",icon:"🌙",color:"#7a8aaa",title:"月宫仙子，孤独与距离的守护者",archetype:"孤独探索者",desc:"你有一种对真实存在的极度渴望，同时又对暴露自己有深深的戒惧。你选择距离，不完全是因为恐惧，更多是因为距离给了你一种掌控感——在你准备好之前，没有人能真正触碰你。",drive:"你最活着的时刻，是当你独自处于某种清明的状态，不被任何人的期待打扰，只是你和你自己。",gift:"你对关系的温度极其敏感，能感知别人感知不到的细节。你的距离不是冷漠，是一种精密的自我保护机制。",shadow:"你的阴影是孤独成为习惯——当距离从选择变成唯一的存在方式，当你开始不记得怎么真正靠近一个人。",legend:"嫦娥奔月，一人守一轮冷月。她的故事不是关于后悔，而是关于：当你选择了某种孤独，你也同时选择了某种自由。"},
+houyi:{id:"houyi",name:"后羿",en:"Hou Yi",icon:"🏹",color:"#6a7a5a",title:"神射手，自我放逐的英雄",archetype:"孤儿·流亡者",desc:"你深知被遗落是什么感觉——被时代抛弃，被命运辜负，被自己曾经拼命守护的东西遗忘。但你没有倒下，你在那种疼痛里锻造出了一种独特的韧性：凡人的坚持，比神力更持久。",drive:"你最活着的时刻，是当你在所有人都不看好的情况下，仍然完成了那件事，哪怕没有人知道。",gift:"你是人群里最能理解「孤独」的人，也因此最能陪伴真正孤独的人。你的存在本身就是一种证明：被辜负之后，仍然可以站着。",shadow:"你的阴影是自我放逐——当内疚和失去积累到某个临界点，你开始用孤立来惩罚自己，用消失来回避存在。",legend:"后羿射落九日，救万民于炙热，却被逐出神界，妻离药去，最终流落人间。他的故事是：英雄的代价，往往由英雄自己承担。"},
+jiutianxuannv:{id:"jiutianxuannv",name:"九天玄女",en:"Jiutian Xuannv",icon:"⚡",color:"#6a4a8a",title:"天机之神，策略与转化的掌握者",archetype:"魔法师",desc:"你相信现实是可以被改写的，只要找到正确的杠杆。你看见的不只是「是什么」，而是「可以是什么」——你天生能找到系统的裂缝，然后从那里撬动改变。你不对抗，你转化。",drive:"你最活着的时刻，是当你找到了那个别人都没看见的关键点，轻轻一拨，整个局面开始转动。",gift:"你是转化的催化剂。你能把危机变成资源，把限制变成创意，让别人相信改变是真实可能的。",shadow:"你的阴影是操控——当你的策略太精密，你可能开始绕过别人的意志来达成你认为正确的结果，「我是为了你好」成为最精致的控制。",legend:"九天玄女授黄帝兵符，传授天机与战略，在最关键的时刻以最少的干预改变最大的局面。她从不直接出手，她改变条件。"},
+baizuZhen:{id:"baizuZhen",name:"白素贞",en:"Bai Suzhen",icon:"🐍",color:"#7aaa8a",title:"千年修炼者，情与执念的化身",archetype:"情人",desc:"你渴望深度的、真实的连结——和人，和美，和某种让你感到「我活着」的东西。你不做表面文章，你要真正被触动，也要真正触动别人。你的情感强度超越常人，这是你的天赋，也是你最深的脆弱。",drive:"你最活着的时刻，是当你和某个人或某件事之间有真正的连结发生，那种「被看见」的感觉。",gift:"你是美的接收器。你能感知别人感知不到的细节——关系里的微妙温度，某个瞬间的神圣，情感的质感。",shadow:"你的阴影是在连结里失去自己——当你太渴望融合，界限消融，你的感受被淹没，你开始不知道自己真正要什么。",legend:"白素贞修炼千年，只为与许仙的一段人间情缘。水漫金山，不是冲动，是一个深爱者对爱本身的极致捍卫。"},
+erlangShen:{id:"erlangShen",name:"二郎神",en:"Erlang Shen",icon:"⚖",color:"#5a6a7a",title:"天规执行者，刚正与边界的守护者",archetype:"规则守护者",desc:"你有一种清晰的内在标准，什么该做，什么不该做，谁的责任是谁的，你从不含糊。这不是刻板，是一种对秩序本质的理解——你知道没有边界的地方，最终是所有人都受苦。",drive:"你最活着的时刻，是当你在压力下坚守了自己的标准，没有妥协，没有含糊，事情按照它本该的方式运转。",gift:"你给人安全感——不是温柔的那种，而是「这个人不会随意改变规则」的那种。你的可预测性是一种稀缺的力量。",shadow:"你的阴影是规则凌驾于人性——当你过于忠于标准，你可能失去对规则背后那个「人」的感知，执行变成了目的本身。",legend:"二郎神手持三尖两刃刀，奉命追拿孙悟空。他的故事是：忠于职守的人，往往是他所守护的秩序里最孤独的那一个。"},
+taishangLaojun:{id:"taishangLaojun",name:"太上老君",en:"Taishang Laojun",icon:"☁",color:"#8a9a7a",title:"炼化之祖，超然与转化的智者",archetype:"炼化者",desc:"你对世界有一种长期的、超然的视角。你不急，因为你知道时机比速度更重要。你不对抗，因为你知道转化比破坏更有力量。你习惯在混沌里看见规律，在规律里找到裂缝，从裂缝里炼出黄金。",drive:"你最活着的时刻，是当你看见了某个局面的底层逻辑，知道只需要在正确的时机做正确的一件事，就能改变一切。",gift:"你能把任何东西炼化成有用的——失败、痛苦、矛盾、对立。你的炉火不毁灭，它转化。",shadow:"你的阴影是超然成为疏离——当你习惯于从高处俯视，你可能失去在地面上真正参与的能力，智慧变成了不沾人间烟火的冷漠。",legend:"太上老君八卦炉中炼孙悟空，本为惩罚，却炼出了火眼金睛。他的故事是：真正的炼化者，连失败也能变成天赋。"}
+};
+
+var SHADOWS = {
+chiyou:{id:"chiyou",name:"蚩尤",en:"Chiyou",icon:"⚔",title:"九黎战神，极端反抗的化身",desc:"你压抑的那一面，是一种不惜一切的反抗冲动。当你感到被压制、被否定、被系统性地忽视，有一个声音在你内心深处想要掀翻一切——不只是改变规则，而是让整个棋盘消失。",integration:"整合它意味着把这股能量从「毁灭」转化为「重建」——让它成为你改变系统的燃料，而不是让它把你和系统一起烧掉。"},
+jingwei:{id:"jingwei",name:"精卫",en:"Jingwei",icon:"🐦",title:"填海之鸟，执念与强迫的化身",desc:"你压抑的那一面，是一种永不放弃的执念——即使目标已经不可能实现，即使代价远超收益，你仍然无法停止。这种执念是你最深的驱动力，也是你最深的枷锁。",integration:"整合它意味着学会辨别：哪些坚持是在服务你真正在意的价值，哪些只是在重复一个已经结束的故事——然后温柔地放下后者。"},
+zhongkui:{id:"zhongkui",name:"钟馗",en:"Zhong Kui",icon:"🎭",title:"捉鬼之神，孤绝与脆弱的隐藏者",desc:"你压抑的那一面，是一种深层的孤绝感和脆弱。你用超然、用威严、用「我不在乎」的外表，保护着一个极其渴望被接纳却又极其害怕被拒绝的内在自我。",integration:"整合它意味着：允许那个脆弱的自己被看见——至少被你自己看见。超然可以是力量，但它不能是逃避真实需求的借口。"},
+guimu:{id:"guimu",name:"鬼母",en:"Gui Mu",icon:"🌀",title:"九子之母，吞噬式爱的化身",desc:"你压抑的那一面，是一种以爱为名的占有欲。你的给予是真实的，你的关心是真实的，但在这之下有一条隐秘的线：你用爱来维持一种掌控，当对方不需要你了，你会感到深深的不安。",integration:"整合它意味着学会区分：真正的爱允许对方离开，允许对方不需要你，允许你自己的存在不依赖于被需要。"},
+xingtian:{id:"xingtian",name:"刑天",en:"Xingtian",icon:"🔱",title:"无头战神，极端执念的不屈者",desc:"你压抑的那一面，是一种即使头颅已经被斩断，仍然挥舞武器的执念。你不接受失败，不接受结束，不接受「这件事已经过去了」——这种不屈是你的力量，也是你最重的枷锁。",integration:"整合它意味着学会辨别：哪些战斗值得继续，哪些已经结束——然后带着你的勇气，去开始一场新的战斗，而不是守着一场已经结束的。"},
+yaoji:{id:"yaoji",name:"瑶姬",en:"Yaoji",icon:"🌸",title:"云华仙女，永远无法归属的游离者",desc:"你压抑的那一面，是一种主动靠近却永远保持距离的模式。你渴望真正的归属，却习惯性地在真正靠近之前后退一步——用距离维持掌控，用若即若离保护自己不被真正触碰。",integration:"整合它意味着：允许自己真正落地，真正被接触，即使这意味着你可能受伤。"},
+hebo:{id:"hebo",name:"河伯",en:"He Bo",icon:"🌊",title:"河神，局部视角的自大者",desc:"你压抑的那一面，是一种以局部视角误以为掌握全局的倾向。在自己熟悉的领域，你有真实的自信；但这种自信有时会悄悄溢出边界，变成一种「我已经看透了」的傲慢，关闭了真正学习的可能。",integration:"整合它意味着：保持那种真实的自信，同时记得黄河虽大，不及大海——永远对你不熟悉的领域保持真正的好奇。"},
+luoshen:{id:"luoshen",name:"洛神",en:"Luo Shen",icon:"💫",title:"洛水女神，理想化与回避的化身",desc:"你压抑的那一面，是一种对真实连结的回避——你更习惯可望而不可即的关系，习惯把人和体验保持在一个美丽但安全的距离。真正的接触让你不安，因为接触意味着你可能让对方失望，或对方让你失望。",integration:"整合它意味着：允许美在接触中存在，允许自己真正被看见，即使这破坏了某种完美的距离感。"}
+};
+
+var BEASTS = {
+xiezhi:{id:"xiezhi",name:"獬豸",en:"Xiezhi",icon:"🦁",desc:"你的天赋是穿透表象的判断力。你天生能辨别什么是真实的，什么是表演。在别人还在被信息的噪音淹没时，你已经看见了核心。"},
+qilin:{id:"qilin",name:"麒麟",en:"Qilin",icon:"🦄",desc:"你的天赋是仁德的感召力。你不需要强迫，人们就会被你吸引——因为在你身边，人们感到被真正地尊重和善待。"},
+fenghuang:{id:"fenghuang",name:"凤凰",en:"Fenghuang",icon:"🔥",desc:"你的天赋是涅槃的能力。你知道怎么从灰烬里重生，不是假装痛苦没有发生，而是真正地穿越它，然后带着那段经历变成更完整的自己。"},
+baize:{id:"baize",name:"白泽",en:"Baize",icon:"📖",desc:"你的天赋是博学的洞察力。你能看见万物的本质，能理解你从未亲身经历过的事情，能在极其不同的领域之间找到连接。"},
+yinglong:{id:"yinglong",name:"应龙",en:"Yinglong",icon:"🐉",desc:"你的天赋是战略执行力。你不只是有想法，你能让想法真正发生。你知道怎么把宏大的愿景分解成可以操作的步骤。"},
+zhuque:{id:"zhuque",name:"朱雀",en:"Zhuque",icon:"🌟",desc:"你的天赋是热情的感召力。你的情感强度能点燃周围的人，让他们相信某件事值得全力以赴。你是团体里的火种。"},
+xuanwu:{id:"xuanwu",name:"玄武",en:"Xuanwu",icon:"🐢",desc:"你的天赋是长期主义的稳定性。当别人因为短期波动而焦虑，你仍然清楚地知道自己在哪里，要去哪里。"},
+qinglong:{id:"qinglong",name:"青龙",en:"Qinglong",icon:"🌿",desc:"你的天赋是适应与生命力。你有一种天然的弹性——被压缩之后能复原，遇到变化之后能调整，在不同的环境里都能找到生长的方式。"},
+jiuweihu:{id:"jiuweihu",name:"九尾狐",en:"Jiuwei Hu",icon:"🦊",desc:"你的天赋是读人的敏锐。你能感知别人感知不到的情绪细节，能理解那些说不出口的需求，能在人们最隐秘的脆弱里看见他们真实的渴望。"},
+bifang:{id:"bifang",name:"毕方",en:"Bifang",icon:"🔮",desc:"你的天赋是预警的直觉。你能在事情还没发生之前感知到它的轮廓，能在危机还没到来之前感觉到空气里的变化。"},
+luanniao:{id:"luanniao",name:"鸾鸟",en:"Luanniao",icon:"🕊",desc:"你的天赋是美感与优雅秩序的创造力。你能在混乱里找到和谐，在粗粝里感知到精致，你知道怎么把事物安排成它们最美的样子。"},
+tengshe:{id:"tengshe",name:"腾蛇",en:"Tengshe",icon:"🌀",desc:"你的天赋是在限制中找出路的智慧。当别人看见死路，你看见裂缝。你的创造力在压力下最活跃——越是受限，你越清醒。"}
+};
+
+var DARK_BEASTS = {
+qiongqi:{id:"qiongqi",name:"穷奇",en:"Qiongqi",icon:"🐯",desc:"你的暗面倾向：惩罚真实，奖励顺从。你可能在关系里无意识地对那些对你诚实的人更苛刻，而对那些告诉你想听的话的人更宽容。",growth:"练习对直接说出不舒适真相的人表示感谢，即使在当下你的第一反应是抗拒。"},
+taotie:{id:"taotie",name:"饕餮",en:"Taotie",icon:"👁",desc:"你的暗面倾向：永不满足的内在空洞。无论拥有多少，总有一种隐隐的匮乏感。这种空洞推动你不断追求更多，但它的根源不在于外部，而在于某种尚未被处理的内在需求。",growth:"练习在你已经拥有的里面停留——不是假装满足，而是真正去感受「够了」的感觉是什么样的。"},
+hundun:{id:"hundun",name:"混沌",en:"Hundun",icon:"🌊",desc:"你的暗面倾向：自我边界的模糊。你很容易在关系里失去自己的轮廓——不知道什么是你的感受，什么是对方的感受；不确定什么是你的需求，什么是对方期待你有的需求。",growth:"练习每天问自己一次：这个感受是我的，还是我吸收了别人的？这种辨别会慢慢帮你找回轮廓。"},
+taowu:{id:"taowu",name:"梼杌",en:"Taowu",icon:"🗿",desc:"你的暗面倾向：固执于既定路径，拒绝改变。一旦你决定了某件事，即使有充分的证据表明方向需要调整，你也很难转向。",growth:"练习区分「坚持」和「固执」——坚持是在困难中不放弃一个真实有效的方向，固执是在证伪之后仍然不改变。"},
+gonggong:{id:"gonggong",name:"共工",en:"Gonggong",icon:"💥",desc:"你的暗面倾向：破坏性的愤怒。当你感到受挫或不公正，一种想要掀翻一切的冲动会升起。这种能量本身是真实的，它指向真实的愤怒；但不加辨别地释放，会同时毁掉值得保留的东西。",growth:"练习在愤怒升起时先问：我真正在保护什么？让愤怒的能量为那个答案服务，而不是让愤怒自己做决定。"},
+xiangliu:{id:"xiangliu",name:"相柳",en:"Xiangliu",icon:"🐍",desc:"你的暗面倾向：多面性与隐而不发。你很少完全暴露自己的意图，习惯在不同场合展现不同的面貌，习惯把真实的想法保留到最后。",growth:"练习在你信任的关系里，至少有一次完全说出你真正想说的——不是策略性的，是真实的。"},
+kui:{id:"kui",name:"夔",en:"Kui",icon:"🥁",desc:"你的暗面倾向：孤立主义，拒绝真正的连结。你可能有很多关系，但很少有真正深入的。你习惯保持一定距离，习惯在连结变得太真实之前后退。",growth:"练习在一段关系里真正停留——不是等对方先靠近，而是主动迈出那一步，即使不舒服。"},
+zhulong:{id:"zhulong",name:"烛龙",en:"Zhulong",icon:"🕯",desc:"你的暗面倾向：情感隔离，冷漠的旁观。你能感知情绪，但你习惯在情绪和自己之间放一层玻璃——你观察它，分析它，但不真正进入它。",growth:"练习允许某件事真正影响你——不是表演被影响，而是在安全的空间里，让那道玻璃暂时消失。"}
+};
+
+var SHADOW_MAP = {nuwa:"jingwei",fuxi:"zhongkui",sunwukong:"chiyou",nezha:"xingtian",guanyin:"guimu",xiwangmu:"yaoji",change:"luoshen",houyi:"luoshen",jiutianxuannv:"hebo",baizuZhen:"jingwei",erlangShen:"chiyou",taishangLaojun:"zhongkui"};
+
+var QUADRANTS = {creative:["nuwa","baizuZhen","change"],rational:["fuxi","taishangLaojun","jiutianxuannv"],action:["sunwukong","nezha","houyi","erlangShen"],nurture:["guanyin","xiwangmu"]};
+
+function getQ(id) {
+  var keys = Object.keys(QUADRANTS);
+  for (var i = 0; i < keys.length; i++) {
+    if (QUADRANTS[keys[i]].indexOf(id) >= 0) return keys[i];
+  }
+  return null;
+}
+
+var QUESTIONS = [
+{id:1,phase:"入世",pn:0,text:"你发现自己已经很久没有真正期待过一件事了。",opts:[
+  {lbl:"α",text:"有点不舒服，想找点什么填进来",s:{deity:{sunwukong:2,nezha:1},shadow:{jingwei:1},beast:{fenghuang:1},dark:{taotie:2}}},
+  {lbl:"β",text:"想了想，确实是这样，但也没觉得有什么问题",s:{deity:{fuxi:2,taishangLaojun:2},beast:{xuanwu:2},dark:{}}},
+  {lbl:"γ",text:"随即开始想，下一件想做的事是什么",s:{deity:{nuwa:2,jiutianxuannv:1},beast:{yinglong:1,qinglong:2},dark:{taowu:1}}},
+  {lbl:"δ",text:"期不期待这件事本身，你从来不太在意",s:{deity:{erlangShen:2,taishangLaojun:1,xiwangmu:1},shadow:{zhongkui:1},beast:{xuanwu:1},dark:{zhulong:2}}}
+]},
+{id:2,phase:"入世",pn:0,text:"你正在和一个人说话，突然意识到你们说的其实不是同一件事。",opts:[
+  {lbl:"α",text:"直接说出来，继续聊没有意义",s:{deity:{nezha:1,erlangShen:2},shadow:{chiyou:1},beast:{xiezhi:2},dark:{gonggong:1}}},
+  {lbl:"β",text:"顺着他说下去，看他想去哪里",s:{deity:{jiutianxuannv:2,fuxi:1},shadow:{guimu:1,hebo:2},beast:{jiuweihu:2},dark:{}}},
+  {lbl:"γ",text:"有点累，找个理由结束这段对话",s:{deity:{change:2},shadow:{houyi:1},beast:{xuanwu:2},dark:{kui:1}}},
+  {lbl:"δ",text:"记下来，但没有打断他",s:{deity:{fuxi:2,xiwangmu:1,taishangLaojun:2},shadow:{zhongkui:1},beast:{baize:2},dark:{xiangliu:1}}}
+]},
+{id:3,phase:"入世",pn:0,text:"你说了一件对你来说很重要的事，但对方的反应和你预期的完全不一样。",opts:[
+  {lbl:"α",text:"有点后悔说出来",s:{deity:{change:2,houyi:1},shadow:{yaoji:2},beast:{zhuque:1},dark:{}}},
+  {lbl:"β",text:"觉得是时机或方式的问题，想找机会重新说",s:{deity:{nuwa:2,jiutianxuannv:2},shadow:{xingtian:2},beast:{fenghuang:2,tengshe:2},dark:{taowu:1}}},
+  {lbl:"γ",text:"接受了，也许对方需要时间",s:{deity:{guanyin:2,fuxi:1,baizuZhen:1},shadow:{change:1},beast:{qilin:2,luanniao:2},dark:{}}},
+  {lbl:"δ",text:"这件事之后，你对这段关系的感觉悄悄变了",s:{deity:{xiwangmu:2},shadow:{chiyou:1},beast:{jiuweihu:1},dark:{xiangliu:2,qiongqi:1}}}
+]},
+{id:4,phase:"历劫",pn:1,text:"你知道一件事的真相，但说出来会让场面变得很难看。",opts:[
+  {lbl:"α",text:"说，难看是暂时的，含糊才是长期的代价",s:{deity:{nezha:1,erlangShen:3},shadow:{chiyou:1},beast:{xiezhi:3},dark:{gonggong:1}}},
+  {lbl:"β",text:"不说，但找个时机单独跟当事人讲清楚",s:{deity:{jiutianxuannv:2,guanyin:1},beast:{bifang:2,tengshe:1},dark:{}}},
+  {lbl:"γ",text:"看这件事值不值得这个代价再决定",s:{deity:{fuxi:2,xiwangmu:2,taishangLaojun:1},shadow:{hebo:2},beast:{tengshe:1,baize:1},dark:{xiangliu:1}}},
+  {lbl:"δ",text:"暂时按下，等更合适的时机",s:{deity:{xiwangmu:1,jiutianxuannv:1,taishangLaojun:3},beast:{},dark:{xiangliu:2}}},
+  {lbl:"ε",text:"用迂回的方式让真相自己浮出来",s:{deity:{jiutianxuannv:3,taishangLaojun:1},beast:{jiuweihu:2},dark:{xiangliu:2,gonggong:1}}},
+  {lbl:"ζ",text:"这件事和你的关系不够深，不是你该说的",s:{deity:{erlangShen:2,taishangLaojun:1},shadow:{zhongkui:2},beast:{xuanwu:2},dark:{zhulong:1,kui:2}}}
+]},
+{id:5,phase:"历劫",pn:1,text:"有人需要你，但你那时候根本没有余力。",opts:[
+  {lbl:"α",text:"撑着给了，事后有点怨",s:{deity:{guanyin:2},shadow:{guimu:3,jingwei:1},beast:{},dark:{taotie:1,gonggong:1}}},
+  {lbl:"β",text:"直接说了不行，心里没太多负担",s:{deity:{xiwangmu:2,nezha:1,erlangShen:1},beast:{xuanwu:2,xiezhi:1},dark:{}}},
+  {lbl:"γ",text:"给了一部分，剩下的没提",s:{deity:{guanyin:1,jiutianxuannv:2},beast:{tengshe:2,luanniao:1},dark:{}}},
+  {lbl:"δ",text:"拒绝了，但之后挂念了很久",s:{deity:{houyi:2},shadow:{guanyin:2},beast:{},dark:{hundun:2}}},
+  {lbl:"ε",text:"答应了，但心里在想这次之后要怎么避免下次同样的情况",s:{deity:{xiwangmu:2,jiutianxuannv:2},beast:{baize:1},dark:{taowu:1}}},
+  {lbl:"ζ",text:"问了一下他具体需要什么，再决定给不给",s:{deity:{fuxi:2,guanyin:1},beast:{xiezhi:2,bifang:1},dark:{}}}
+]},
+{id:6,phase:"历劫",pn:1,text:"你发现你一直以为了解的某个人，其实你并不了解。",opts:[
+  {lbl:"α",text:"直接去问他，想知道真实的他是什么样的",s:{deity:{sunwukong:2,nezha:1},shadow:{guimu:2},beast:{jiuweihu:2,xiezhi:1},dark:{}}},
+  {lbl:"β",text:"没说什么，但心里的分悄悄扣了",s:{deity:{xiwangmu:2,jiutianxuannv:1},beast:{},dark:{xiangliu:3,qiongqi:2}}},
+  {lbl:"γ",text:"有些距离感，但还想继续相处看看",s:{deity:{change:2,guanyin:1,baizuZhen:1},shadow:{yaoji:2},beast:{qinglong:2,tengshe:1},dark:{}}},
+  {lbl:"δ",text:"重新考虑这段关系值不值得继续",s:{deity:{xiwangmu:2,taishangLaojun:1},shadow:{hebo:2},beast:{},dark:{qiongqi:2}}},
+  {lbl:"ε",text:"有点兴奋，不了解意味着还有东西可以发现",s:{deity:{sunwukong:2,nuwa:1},beast:{qinglong:2,jiuweihu:2},dark:{}}},
+  {lbl:"ζ",text:"反思自己是不是一直在用自己的框架理解他",s:{deity:{fuxi:2,taishangLaojun:2},shadow:{hebo:1},beast:{baize:2,qilin:1},dark:{}}}
+]},
+{id:7,phase:"历劫",pn:1,text:"你正在做一件你不确定对不对的事，但停下来的代价更大。",opts:[
+  {lbl:"α",text:"继续，但给自己划了一条不能越过的线",s:{deity:{xiwangmu:2,fuxi:1,erlangShen:3},beast:{xuanwu:2,xiezhi:1},dark:{}}},
+  {lbl:"β",text:"停下来，带着这个感觉走比代价更难受",s:{deity:{nezha:2,houyi:1},shadow:{jingwei:1},beast:{zhuque:2,fenghuang:1},dark:{}}},
+  {lbl:"γ",text:"继续，代价是现实问题，对不对是另一回事",s:{deity:{sunwukong:2,jiutianxuannv:1},shadow:{xingtian:2},beast:{},dark:{taowu:2,gonggong:1}}},
+  {lbl:"δ",text:"停下来，重新找一条能说服自己的路",s:{deity:{nuwa:2,jiutianxuannv:1,taishangLaojun:2},beast:{tengshe:2,yinglong:1,qinglong:2},dark:{}}},
+  {lbl:"ε",text:"继续，但同时开始准备退路",s:{deity:{jiutianxuannv:3,xiwangmu:1},beast:{tengshe:2,bifang:2},dark:{xiangliu:1}}},
+  {lbl:"ζ",text:"找一个你信任的人说说，听听外部的判断",s:{deity:{baizuZhen:2,guanyin:1},shadow:{hebo:1},beast:{qilin:2},dark:{}}}
+]},
+{id:8,phase:"问心",pn:2,text:"你偶尔会有一个念头，觉得现在的自己和真正的自己之间，有一段距离。",opts:[
+  {lbl:"α",text:"有点烦躁，想做点什么改变现状",s:{deity:{sunwukong:2,nezha:1},shadow:{jingwei:1},beast:{yinglong:1,fenghuang:1},dark:{taotie:2}}},
+  {lbl:"β",text:"习惯了，这个距离一直都在",s:{deity:{houyi:2,fuxi:1,taishangLaojun:2},beast:{},dark:{zhulong:3}}},
+  {lbl:"γ",text:"不确定哪个才是真正的自己",s:{deity:{change:2},shadow:{baizuZhen:1},beast:{},dark:{hundun:3}}},
+  {lbl:"δ",text:"很少想这个问题",s:{deity:{xiwangmu:2,nezha:1,sunwukong:1},shadow:{hebo:2},beast:{xuanwu:1},dark:{zhulong:1,kui:1}}},
+  {lbl:"ε",text:"这个距离让你有点好奇，想搞清楚它从哪里来",s:{deity:{fuxi:2,jiutianxuannv:1},beast:{baize:2,bifang:1},dark:{}}},
+  {lbl:"ζ",text:"能感觉到，但不知道怎么缩短它",s:{deity:{change:2,houyi:1},shadow:{luoshen:1},beast:{},dark:{hundun:2}}}
+]},
+{id:9,phase:"问心",pn:2,text:"有人对你很好，好到你开始有点不知道怎么回应。",opts:[
+  {lbl:"α",text:"直接问他为什么对你这么好",s:{deity:{sunwukong:2,nezha:1},shadow:{xingtian:1},beast:{xiezhi:2,jiuweihu:1},dark:{}}},
+  {lbl:"β",text:"没说什么，但开始留意他的一举一动",s:{deity:{fuxi:2,jiutianxuannv:2},shadow:{guimu:2},beast:{baize:2,jiuweihu:2},dark:{xiangliu:1}}},
+  {lbl:"γ",text:"接受这个好，但没有刻意拉近距离",s:{deity:{change:2,guanyin:1},shadow:{yaoji:2},beast:{xuanwu:2,qinglong:1,luanniao:1},dark:{}}},
+  {lbl:"δ",text:"有点想退后一步，太近了不舒服",s:{deity:{change:2},shadow:{houyi:2},beast:{},dark:{kui:3,hundun:1}}},
+  {lbl:"ε",text:"开始想自己能回报什么，不想欠着",s:{deity:{erlangShen:2,nezha:1,guanyin:1},beast:{xiezhi:1,qilin:1},dark:{taotie:1,qiongqi:1}}},
+  {lbl:"ζ",text:"享受这个好，但心里隐约有点不安",s:{deity:{baizuZhen:2,change:1},shadow:{yaoji:1},beast:{luanniao:1,zhuque:1},dark:{hundun:2}}}
+]},
+{id:10,phase:"问心",pn:2,text:"你和某个人之间有什么东西一直没说清楚，你们都知道。你在等他先开口。",opts:[
+  {lbl:"α",text:"等是因为先开口的人更容易受伤",s:{deity:{change:2},shadow:{jingwei:1},beast:{bifang:1},dark:{hundun:2}}},
+  {lbl:"β",text:"等是因为你不确定说清楚了是好事还是坏事",s:{deity:{fuxi:2,jiutianxuannv:1},shadow:{yaoji:2},beast:{baize:2,jiuweihu:1},dark:{xiangliu:1}}},
+  {lbl:"γ",text:"等是因为你觉得这件事该由他来说",s:{deity:{xiwangmu:2,nezha:1,erlangShen:2},beast:{xiezhi:1},dark:{qiongqi:2}}},
+  {lbl:"δ",text:"其实你也不确定自己到底想不想说清楚",s:{deity:{houyi:2,baizuZhen:1},shadow:{change:2,luoshen:2},beast:{},dark:{hundun:2}}},
+  {lbl:"ε",text:"等着等着开始觉得，也许不说也可以就这样",s:{deity:{taishangLaojun:2,houyi:1},shadow:{luoshen:1},beast:{},dark:{zhulong:2,kui:2}}},
+  {lbl:"ζ",text:"你在等，但同时也在准备万一他不开口你怎么开口",s:{deity:{jiutianxuannv:2,nuwa:1},beast:{tengshe:2,yinglong:1},dark:{}}}
+]},
+{id:11,phase:"天命",pn:3,text:"你这一生，最难原谅的人是谁。",opts:[
+  {lbl:"α",text:"某个伤害过你的人，你知道是谁",s:{deity:{houyi:2,erlangShen:1},shadow:{xingtian:2,chiyou:1},beast:{},dark:{qiongqi:3,gonggong:1}}},
+  {lbl:"β",text:"你自己，为了某件具体的事",s:{deity:{nezha:2,houyi:1},shadow:{jingwei:1},beast:{fenghuang:1},dark:{taowu:2}}},
+  {lbl:"γ",text:"你自己，但说不清楚是为了什么",s:{deity:{change:2,houyi:1},shadow:{luoshen:1},beast:{},dark:{hundun:2}}},
+  {lbl:"δ",text:"还没想好这个问题的答案",s:{deity:{fuxi:1,taishangLaojun:2},shadow:{zhongkui:2,hebo:1},beast:{xuanwu:1},dark:{zhulong:2}}}
+]},
+{id:12,phase:"天命",pn:3,text:"如果你的一生只能留下一样东西，你希望它是什么。",opts:[
+  {lbl:"α",text:"一个你爱过的人还记得你",s:{deity:{baizuZhen:3,guanyin:2},shadow:{jingwei:1,yaoji:1},beast:{zhuque:2,luanniao:2},dark:{}}},
+  {lbl:"β",text:"一件你做过的、你不在之后还在运转的事",s:{deity:{nuwa:3,xiwangmu:2,jiutianxuannv:1,erlangShen:2},beast:{yinglong:2,qilin:1},dark:{taotie:1}}},
+  {lbl:"γ",text:"一个你想清楚了、别人没想到过的答案",s:{deity:{fuxi:3,jiutianxuannv:2,taishangLaojun:2,houyi:1},beast:{baize:3,bifang:1},dark:{}}},
+  {lbl:"δ",text:"你真正活过，不是凑合过来的",s:{deity:{sunwukong:2,nezha:2,change:1,houyi:2},beast:{fenghuang:3,zhuque:1},dark:{}}}
+]}
+];
+
+var PHASES = ["入世","历劫","问心","天命"];
+var curQ = 0;
+var answers = {};
+var curResult = null;
+var openDeityId = null;
+var openShadowId = null;
+
+function show(id) {
+  var screens = document.querySelectorAll(".screen");
+  for (var i = 0; i < screens.length; i++) {
+    screens[i].classList.remove("active");
+  }
+  document.getElementById(id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+function startQuiz() {
+  curQ = 0;
+  answers = {};
+  show("s-quiz");
+  renderQ();
+}
+
+function renderQ() {
+  var q = QUESTIONS[curQ];
+  var pct = Math.round((curQ / QUESTIONS.length) * 100);
+  document.getElementById("pf").style.width = pct + "%";
+  document.getElementById("pl").textContent = "第 " + (curQ + 1) + " 题，共 " + QUESTIONS.length + " 题";
+  document.getElementById("pp").textContent = PHASES[q.pn];
+  document.getElementById("qph").textContent = q.phase;
+  document.getElementById("qt").textContent = q.text;
+  document.getElementById("bn").className = "btn-next";
+  answers[q.id] = null;
+
+  var c = document.getElementById("qo");
+  c.innerHTML = "";
+  for (var i = 0; i < q.opts.length; i++) {
+    var o = q.opts[i];
+    var btn = document.createElement("button");
+    btn.className = "opt";
+    btn.innerHTML = "<span class='opt-lbl'>" + o.lbl + "</span><span>" + o.text + "</span>";
+    btn.setAttribute("data-idx", i);
+    btn.setAttribute("data-qid", q.id);
+    btn.onclick = (function(idx, b, qid) {
+      return function() { selectOpt(idx, b, qid); };
+    })(i, btn, q.id);
+    c.appendChild(btn);
+  }
+}
+
+function selectOpt(idx, btn, qId) {
+  var opts = document.querySelectorAll(".opt");
+  for (var i = 0; i < opts.length; i++) opts[i].classList.remove("sel");
+  btn.classList.add("sel");
+  answers[qId] = idx;
+  document.getElementById("bn").className = "btn-next show";
+}
+
+function nextQ() {
+  var q = QUESTIONS[curQ];
+  if (answers[q.id] === null || answers[q.id] === undefined) return;
+  curQ++;
+  if (curQ >= QUESTIONS.length) {
+    showResult();
+  } else {
+    renderQ();
+  }
+}
+
+function calcResult() {
+  var ds = {}, ss = {}, bs = {}, ks = {};
+  var dk = Object.keys(DEITIES);
+  var sk = Object.keys(SHADOWS);
+  var bk = Object.keys(BEASTS);
+  var kk = Object.keys(DARK_BEASTS);
+  for (var i = 0; i < dk.length; i++) ds[dk[i]] = 0;
+  for (var i = 0; i < sk.length; i++) ss[sk[i]] = 0;
+  for (var i = 0; i < bk.length; i++) bs[bk[i]] = 0;
+  for (var i = 0; i < kk.length; i++) ks[kk[i]] = 0;
+
+  for (var qi = 0; qi < QUESTIONS.length; qi++) {
+    var q = QUESTIONS[qi];
+    var idx = answers[q.id];
+    if (idx === null || idx === undefined) continue;
+    var opt = q.opts[idx];
+    if (!opt) continue;
+    var sc = opt.s;
+    if (sc.deity) { var ek = Object.keys(sc.deity); for (var j = 0; j < ek.length; j++) { if (ds[ek[j]] !== undefined) ds[ek[j]] += sc.deity[ek[j]]; } }
+    if (sc.shadow) { var ek = Object.keys(sc.shadow); for (var j = 0; j < ek.length; j++) { if (ss[ek[j]] !== undefined) ss[ek[j]] += sc.shadow[ek[j]]; } }
+    if (sc.beast) { var ek = Object.keys(sc.beast); for (var j = 0; j < ek.length; j++) { if (bs[ek[j]] !== undefined) bs[ek[j]] += sc.beast[ek[j]]; } }
+    if (sc.dark) { var ek = Object.keys(sc.dark); for (var j = 0; j < ek.length; j++) { if (ks[ek[j]] !== undefined) ks[ek[j]] += sc.dark[ek[j]]; } }
+  }
+
+  // top deity
+  var sortedD = Object.keys(ds).sort(function(a,b){return ds[b]-ds[a];});
+  var topD = sortedD[0];
+  // tiebreak with q12
+  var tied = sortedD.filter(function(k){return ds[k]===ds[topD];});
+  if (tied.length > 1) {
+    var q12ans = answers[12];
+    if (q12ans !== null && q12ans !== undefined) {
+      var q12 = QUESTIONS[QUESTIONS.length - 1];
+      var q12opt = q12.opts[q12ans];
+      var best = -1;
+      for (var i = 0; i < tied.length; i++) {
+        var v = (q12opt.s.deity && q12opt.s.deity[tied[i]]) ? q12opt.s.deity[tied[i]] : 0;
+        if (v > best) { best = v; topD = tied[i]; }
+      }
+    }
+  }
+
+  // shadow
+  var sortedS = Object.keys(ss).sort(function(a,b){return ss[b]-ss[a];});
+  var topS = sortedS[0];
+  var dQ = getQ(topD);
+  var preset = SHADOW_MAP[topD];
+  if (preset) topS = preset;
+
+  // beast
+  var sortedB = Object.keys(bs).sort(function(a,b){return bs[b]-bs[a];});
+  var topB = sortedB[0];
+
+  // dark
+  var sortedK = Object.keys(ks).sort(function(a,b){return ks[b]-ks[a];});
+  var topK = sortedK[0];
+  // tiebreak with q11
+  var tiedK = sortedK.filter(function(k){return ks[k]===ks[topK];});
+  if (tiedK.length > 1) {
+    var q11ans = answers[11];
+    if (q11ans !== null && q11ans !== undefined) {
+      var q11 = QUESTIONS[QUESTIONS.length - 2];
+      var q11opt = q11.opts[q11ans];
+      var best = -1;
+      for (var i = 0; i < tiedK.length; i++) {
+        var v = (q11opt.s.dark && q11opt.s.dark[tiedK[i]]) ? q11opt.s.dark[tiedK[i]] : 0;
+        if (v > best) { best = v; topK = tiedK[i]; }
+      }
+    }
+  }
+
+  // dist
+  var maxDS = ds[sortedD[0]] || 1;
+  var dist = sortedD.slice(0,6).map(function(k){
+    return {id:k, name:DEITIES[k].name, icon:DEITIES[k].icon, pct:Math.round((ds[k]/maxDS)*100)};
+  });
+
+  return {deity:DEITIES[topD], shadow:SHADOWS[topS], beast:BEASTS[topB], dark:DARK_BEASTS[topK], dist:dist};
+}
+
+function txt(id, val) { document.getElementById(id).textContent = val; }
+function html(id, val) { document.getElementById(id).innerHTML = val; }
+
+function showResult() {
+  document.getElementById("pf").style.width = "100%";
+  var res = calcResult();
+  curResult = res;
+  renderResult(res);
+  show("s-result");
+  setTimeout(function(){
+    var fills = document.querySelectorAll(".spec-fill");
+    for (var i = 0; i < fills.length; i++) {
+      fills[i].style.width = fills[i].getAttribute("data-pct") + "%";
+    }
+  }, 400);
+}
+
+function renderResult(res) {
+  var d = res.deity, s = res.shadow, b = res.beast, k = res.dark;
+  txt("ri", d.icon);
+  txt("rn", d.name);
+  txt("re", d.en);
+  txt("rt", d.title);
+  txt("ra", "荣格原型 · " + d.archetype);
+
+  // pillars
+  var pillars = [
+    {type:"主神", icon:d.icon, name:d.name, desc:d.title},
+    {type:"阴影", icon:s.icon, name:s.name, desc:s.title},
+    {type:"天赋神兽", icon:b.icon, name:b.name, desc:"你的核心力量符号"},
+    {type:"暗面异兽", icon:k.icon, name:k.name, desc:"你未渡的业"}
+  ];
+  var pHTML = "";
+  for (var i = 0; i < pillars.length; i++) {
+    var p = pillars[i];
+    pHTML += "<div class='pillar'><div class='pillar-ico'>" + p.icon + "</div><div class='pillar-type'>" + p.type + "</div><div class='pillar-name'>" + p.name + "</div><div class='pillar-desc'>" + p.desc + "</div></div>";
+  }
+  html("rp", pHTML);
+
+  txt("rdesc", d.desc);
+  txt("rdrive", d.drive);
+  txt("rgift", d.gift);
+  txt("rleg", d.legend);
+
+  html("rsh", "<strong style='color:var(--ivory);font-family:\"Ma Shan Zheng\",serif;font-size:17px;letter-spacing:0.08em;'>" + s.icon + " " + s.name + " · " + s.title + "</strong><br><br>" + s.desc + "<br><br><span style='color:var(--ivory-d);font-size:14px;'>" + s.integration + "</span>");
+  html("rdk", "<strong style='color:var(--ivory);font-family:\"Ma Shan Zheng\",serif;font-size:17px;letter-spacing:0.08em;'>" + k.icon + " " + k.name + " · " + k.en + "</strong><br><br>" + k.desc);
+  txt("rgr", k.growth);
+
+  // spectrum
+  var spHTML = "";
+  for (var i = 0; i < res.dist.length; i++) {
+    var item = res.dist[i];
+    spHTML += "<div class='spec-row'><div class='spec-lbl'>" + item.icon + " " + item.name + "</div><div class='spec-track'><div class='spec-fill' data-pct='" + item.pct + "' style='width:0%'></div></div><div class='spec-num'>" + item.pct + "%</div></div>";
+  }
+  html("rsp", spHTML);
+
+  // build compendium
+  buildCompendium();
+}
+
+function buildCompendium() {
+  var dscr = document.getElementById("dscr");
+  var sscr = document.getElementById("sscr");
+  dscr.innerHTML = "";
+  sscr.innerHTML = "";
+
+  var dk = Object.keys(DEITIES);
+  for (var i = 0; i < dk.length; i++) {
+    var d = DEITIES[dk[i]];
+    var card = document.createElement("div");
+    card.className = "comp-card";
+    card.innerHTML = "<div class='comp-ico'>" + d.icon + "</div><div class='comp-name'>" + d.name + "</div><div class='comp-arch'>" + d.archetype + "</div>";
+    card.setAttribute("data-id", d.id);
+    card.setAttribute("data-type", "deity");
+    card.onclick = (function(id){ return function(){ toggleDetail(id, "deity"); }; })(d.id);
+    dscr.appendChild(card);
+  }
+
+  var sk = Object.keys(SHADOWS);
+  for (var i = 0; i < sk.length; i++) {
+    var s = SHADOWS[sk[i]];
+    var card = document.createElement("div");
+    card.className = "comp-card";
+    card.innerHTML = "<div class='comp-ico'>" + s.icon + "</div><div class='comp-name'>" + s.name + "</div><div class='comp-arch'>" + s.title.split("，")[0] + "</div>";
+    card.setAttribute("data-id", s.id);
+    card.setAttribute("data-type", "shadow");
+    card.onclick = (function(id){ return function(){ toggleDetail(id, "shadow"); }; })(s.id);
+    sscr.appendChild(card);
+  }
+}
+
+function toggleDetail(id, type) {
+  var detailEl = document.getElementById(type === "deity" ? "ddet" : "sdet");
+  var scrollEl = document.getElementById(type === "deity" ? "dscr" : "sscr");
+  var trackId = type === "deity" ? "openDeityId" : "openShadowId";
+  var prevId = type === "deity" ? openDeityId : openShadowId;
+
+  // deactivate all cards in this scroll
+  var cards = scrollEl.querySelectorAll(".comp-card");
+  for (var i = 0; i < cards.length; i++) cards[i].classList.remove("act");
+
+  if (prevId === id) {
+    // close
+    detailEl.classList.remove("show");
+    detailEl.innerHTML = "";
+    if (type === "deity") openDeityId = null;
+    else openShadowId = null;
+    return;
+  }
+
+  if (type === "deity") openDeityId = id;
+  else openShadowId = id;
+
+  // activate card
+  var targetCard = scrollEl.querySelector("[data-id='" + id + "']");
+  if (targetCard) targetCard.classList.add("act");
+
+  var data = type === "deity" ? DEITIES[id] : SHADOWS[id];
+  if (!data) return;
+
+  var inner = "<div class='dd-hd'><div class='dd-ico'>" + data.icon + "</div><div class='dd-info'><div class='dd-name'>" + data.name + "</div><div class='dd-en'>" + data.en + "</div><div class='dd-title'>" + data.title + "</div></div></div>";
+  inner += "<div class='dd-body'>" + data.desc + "</div>";
+  if (type === "deity" && data.drive) {
+    inner += "<div class='dd-body' style='margin-bottom:10px;'><em style='color:var(--gold-d);'>核心驱动：</em>" + data.drive + "</div>";
+  }
+  if (type === "shadow" && data.integration) {
+    inner += "<div class='dd-body' style='margin-bottom:10px;'><em style='color:var(--gold-d);'>整合之道：</em>" + data.integration + "</div>";
+  }
+  if (type === "deity" && data.legend) {
+    inner += "<div class='dd-legend'>" + data.legend + "</div>";
+  }
+
+  detailEl.innerHTML = inner;
+  detailEl.classList.add("show");
+}
+
+function doShot() {
+  var el = document.createElement("div");
+  el.style.cssText = "position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(200,150,46,0.95);color:#060509;padding:18px 28px;font-family:'Ma Shan Zheng',serif;font-size:16px;letter-spacing:0.15em;z-index:999;text-align:center;pointer-events:none;";
+  el.innerHTML = "📸 长按屏幕截图<br><span style='font-size:11px;font-family:\"Noto Serif SC\",serif;'>或使用系统截图功能</span>";
+  document.body.appendChild(el);
+  setTimeout(function(){ el.parentNode.removeChild(el); }, 2500);
+}
+
+function encodeR(res) {
+  var dk = Object.keys(DEITIES);
+  var sk = Object.keys(SHADOWS);
+  var bk = Object.keys(BEASTS);
+  var kk = Object.keys(DARK_BEASTS);
+  var d = dk.indexOf(res.deity.id);
+  var s = sk.indexOf(res.shadow.id);
+  var b = bk.indexOf(res.beast.id);
+  var k = kk.indexOf(res.dark.id);
+  try { return btoa(d + "," + s + "," + b + "," + k); } catch(e) { return ""; }
+}
+
+function decodeR(code) {
+  try {
+    var parts = atob(code).split(",");
+    var d = parseInt(parts[0]); var s = parseInt(parts[1]); var b = parseInt(parts[2]); var k = parseInt(parts[3]);
+    var dk = Object.keys(DEITIES); var sk = Object.keys(SHADOWS); var bk = Object.keys(BEASTS); var kk = Object.keys(DARK_BEASTS);
+    var deity = DEITIES[dk[d]]; var shadow = SHADOWS[sk[s]]; var beast = BEASTS[bk[b]]; var dark = DARK_BEASTS[kk[k]];
+    if (!deity || !shadow || !beast || !dark) return null;
+    var maxP = 100;
+    var dist = [{id:deity.id, name:deity.name, icon:deity.icon, pct:100}];
+    return {deity:deity, shadow:shadow, beast:beast, dark:dark, dist:dist};
+  } catch(e) { return null; }
+}
+
+function doLink() {
+  if (!curResult) return;
+  var code = encodeR(curResult);
+  if (!code) return;
+  var url = window.location.href.split("?")[0] + "?r=" + code;
+  var ubEl = document.getElementById("ub");
+  var cmEl = document.getElementById("cm");
+  ubEl.textContent = url;
+  ubEl.className = "url-box show";
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(function(){
+      cmEl.className = "copied-msg show";
+      setTimeout(function(){ cmEl.className = "copied-msg"; }, 2800);
+    }).catch(function(){});
+  }
+}
+
+function resetQuiz() {
+  curQ = 0; answers = {}; curResult = null;
+  openDeityId = null; openShadowId = null;
+  show("s-intro");
+}
+
+// canvas bg
+(function(){
+  var cv = document.getElementById("bg");
+  var ctx = cv.getContext("2d");
+  var W, H, blobs = [];
+  function resize(){ W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+  resize();
+  window.addEventListener("resize", resize);
+  function mkBlob(){ return {x:Math.random()*W, y:Math.random()*H, r:100+Math.random()*180, vx:(Math.random()-0.5)*0.15, vy:(Math.random()-0.5)*0.15, hue:Math.random()<0.5?40:(Math.random()<0.5?200:0), a:0.03+Math.random()*0.04}; }
+  for (var i = 0; i < 7; i++) blobs.push(mkBlob());
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    for (var i = 0; i < blobs.length; i++) {
+      var b = blobs[i];
+      b.x += b.vx; b.y += b.vy;
+      if (b.x < -b.r) b.x = W+b.r;
+      if (b.x > W+b.r) b.x = -b.r;
+      if (b.y < -b.r) b.y = H+b.r;
+      if (b.y > H+b.r) b.y = -b.r;
+      var g = ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r);
+      g.addColorStop(0,"hsla("+b.hue+",55%,38%,"+b.a+")");
+      g.addColorStop(1,"transparent");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// URL result
+(function(){
+  var params = new URLSearchParams(window.location.search);
+  var code = params.get("r");
+  if (code) {
+    var res = decodeR(code);
+    if (res) {
+      curResult = res;
+      renderResult(res);
+      show("s-result");
+      setTimeout(function(){
+        var fills = document.querySelectorAll(".spec-fill");
+        for (var i = 0; i < fills.length; i++) fills[i].style.width = fills[i].getAttribute("data-pct") + "%";
+      }, 500);
+    }
+  }
+})();
+</script>
+</body>
+</html>
