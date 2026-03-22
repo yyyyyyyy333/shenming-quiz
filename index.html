@@ -167,7 +167,7 @@ body{background:var(--void);color:var(--ivory);font-family:"Noto Serif SC",serif
   <div class="rs"><div class="rs-head"><div class="rs-ico">🌌</div><div class="rs-lbl">神系分布</div><div class="rs-line"></div></div><div id="rsp"></div></div>
   <div class="share-box">
     <div class="share-title">分享你的神明印记</div>
-    <div class="share-hint">长按截图 或复制链接让朋友测测他们的血脉</div>
+    <div class="share-hint">截图分享结果 或复制测验链接给朋友</div>
     <div class="share-btns">
       <button class="sbtn sbtn-g" onclick="doShot()">📸 截图保存</button>
       <button class="sbtn sbtn-o" onclick="doLink()">🔗 复制分享链接</button>
@@ -656,10 +656,7 @@ function decodeR(code) {
 }
 
 function doLink() {
-  if (!curResult) return;
-  var code = encodeR(curResult);
-  if (!code) return;
-  var url = window.location.href.split("?")[0] + "?r=" + code;
+  var url = "https://yyyyyyyy333.github.io/shenming-quiz";
   var ubEl = document.getElementById("ub");
   var cmEl = document.getElementById("cm");
   ubEl.textContent = url;
